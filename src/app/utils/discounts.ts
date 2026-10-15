@@ -26,6 +26,14 @@ export const discountCodes: DiscountCode[] = [
     isActive: true,
     validUntil: new Date("2026-11-30T23:59:59"),
   },
+    {
+    code: ["SeasideSummer26"],
+    name: "Early Bird Summer Special",
+    description: "10% off summer movie night bookings through the end of August 2026",
+    percentage: 10,
+    isActive: true,
+    validUntil: new Date("2026-11-30T23:59:59"),
+  },
   // {
   //   code: ["July10"],
   //   name: "July 10% Special",
