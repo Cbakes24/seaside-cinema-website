@@ -3,14 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import Clarity from "@microsoft/clarity";
 
-const PROMO_CUTOFF_TIMESTAMP = new Date("2026-09-01T00:00:00").getTime();
+const PROMO_CUTOFF_TIMESTAMP = new Date("2027-01-01T00:00:00").getTime(); // end of December 2026 offer
 
-interface SummerSaleModalProps {
+interface FallSaleModalProps {
   onClose?: () => void;
   enabled?: boolean;
 }
 
-const SummerSaleModal: React.FC<SummerSaleModalProps> = ({ onClose, enabled = false }) => {
+const FallSaleModal: React.FC<FallSaleModalProps> = ({ onClose, enabled = false }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -37,7 +37,7 @@ const SummerSaleModal: React.FC<SummerSaleModalProps> = ({ onClose, enabled = fa
 
 // navigate to booking page
   const handleBookNow = () => {
-    Clarity.event("book-now-click-summer-modal");
+    Clarity.event("book-now-click-fall-modal");
     setIsOpen(false);
     onClose?.();
     window.location.href = '/book';
@@ -76,7 +76,7 @@ const SummerSaleModal: React.FC<SummerSaleModalProps> = ({ onClose, enabled = fa
                 </div>
               </div>
               <p className="inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold tracking-wide text-sky-700 mb-3">
-                JULY SUMMER SALE
+                FALL & HOLIDAY SALE
               </p>
               <h3 className="text-2xl font-bold text-teal mb-2 leading-tight">
                 $50 Off Classic & Bali Setups
@@ -99,7 +99,7 @@ const SummerSaleModal: React.FC<SummerSaleModalProps> = ({ onClose, enabled = fa
               </p>
               <div className="bg-gradient-to-br from-peach/60 to-offwhite p-4 rounded-xl mb-4 border border-orange/20">
                 <p className="text-sm text-gray-600">
-                  Sale prices are applied automatically at booking. Offer valid through the end of August 2026.
+                  Sale prices are applied automatically at booking. Offer valid through the end of December 2026.
                 </p>
               </div>
             </div>
@@ -140,4 +140,4 @@ const SummerSaleModal: React.FC<SummerSaleModalProps> = ({ onClose, enabled = fa
   );
 };
 
-export default SummerSaleModal; 
+export default FallSaleModal;

@@ -9,8 +9,8 @@ import Clarity from "@microsoft/clarity";
 import Gallery from "./components/Gallery";
 import InstagramSection from "./components/InstagramSection";
 import BirthdayCarousel from "./components/BirthdayCarousel";
-import SummerSaleModal from "./components/FallDiscountModal";
-import { SUMMER_SALE_ENABLED, SUMMER_SALE_MODAL_ENABLED } from "./utils/campaign";
+import FallSaleModal from "./components/FallDiscountModal";
+import { FALL_SALE_ENABLED, FALL_SALE_MODAL_ENABLED } from "./utils/campaign";
 
 import {
   formatPrice,
@@ -18,14 +18,14 @@ import {
   getSeasonalById,
   getExperienceDisplayPrice,
   getExperienceRegularPrice,
-  isSummerSaleExperience,
+  isFallSaleExperience,
 } from "./utils/pricing";
 
 
 export default function Home() {
   const [scrollY, setScrollY] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const isSummerSaleEnabled = SUMMER_SALE_ENABLED;
+  const isFallSaleEnabled = FALL_SALE_ENABLED;
   const trackBookNowClick = (source: string) => {
     track("Home Book Now Click", { source });
     Clarity.event(`book-now-click-${source}`);
@@ -112,9 +112,9 @@ export default function Home() {
 
 
  {/* MODALS */}
-      {/* Summer Sale Modal */}
+      {/* Fall Sale Modal */}
       {/* <ValentinesDayModal /> */}
-      <SummerSaleModal enabled={SUMMER_SALE_MODAL_ENABLED} />
+      <FallSaleModal enabled={FALL_SALE_MODAL_ENABLED} />
       
 
       
@@ -196,11 +196,11 @@ export default function Home() {
           </Link>
         </div>
       </section>
-      {isSummerSaleEnabled && (
+      {isFallSaleEnabled && (
         <section className="py-20 px-6 bg-gradient-to-r from-lightblue via-offwhite to-peach border-y border-teal/20">
           <div className="max-w-5xl mx-auto text-center">
             <p className="inline-flex items-center rounded-full bg-sky-100 px-4 py-1 text-xs font-semibold tracking-wide text-sky-700 mb-4">
-              JULY SUMMER SALE
+              FALL & HOLIDAY SALE
             </p>
             <h2 className="text-3xl sm:text-4xl font-bold text-teal mb-4">
               $50 Off Classic & Bali Setups
@@ -212,12 +212,12 @@ export default function Home() {
             </p>
             <div className="bg-white/80 max-w-xl mx-auto p-4 rounded-xl border border-teal/20 shadow-sm mb-6">
               <p className="text-sm text-gray-700">
-                Offer valid through the end of <span className="font-semibold">August 2026</span>.
+                Offer valid through the end of <span className="font-semibold">December 2026</span>.
               </p>
             </div>
             <Link
               href="/book"
-              onClick={() => trackBookNowClick("july-sale-section")}
+              onClick={() => trackBookNowClick("fall-sale-section")}
               className="bg-teal text-white px-8 py-3 rounded-lg font-medium hover:bg-orange transition inline-block"
             >
               Book & Save $50
@@ -367,17 +367,17 @@ export default function Home() {
                       </p>
                       <div className="flex items-center justify-between">
                         <span className="text-xl font-bold text-teal">
-                          {isSummerSaleEnabled && isSummerSaleExperience(experience.id) ? (
+                          {isFallSaleEnabled && isFallSaleExperience(experience.id) ? (
                             <div className="flex flex-col items-end">
                               <span className="line-through text-gray-400 text-sm">
                                 {formatPrice(getExperienceRegularPrice(experience.id))}
                               </span>
                               <span className="text-orange font-bold">
-                                {formatPrice(getExperienceDisplayPrice(experience.id, isSummerSaleEnabled))}
+                                {formatPrice(getExperienceDisplayPrice(experience.id, isFallSaleEnabled))}
                               </span>
                             </div>
                           ) : (
-                            formatPrice(getExperienceDisplayPrice(experience.id, isSummerSaleEnabled))
+                            formatPrice(getExperienceDisplayPrice(experience.id, isFallSaleEnabled))
                           )}
                         </span>
                         <Link
@@ -499,20 +499,59 @@ export default function Home() {
           </p>
 
           <div className="grid gap-8 md:grid-cols-3">
-            {/* Halloween */}
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+            {/* Christmas */}
+            <div className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300 md:col-span-1 ring-2 ring-red-200">
               <div className="relative h-64">
                 <Image
-                  src={getSeasonalById("halloween")?.image || "/IMG_1255.jpeg"}
-                  alt="Halloween Movie Night"
+                  src={getSeasonalById("christmas")?.image || "/holiday1.JPG"}
+                  alt="Christmas Movie Night"
                   fill
                   priority
                   className="object-cover"
                 />
                 <div className="absolute inset-0 bg-black/20"></div>
                 <div className="absolute top-4 left-4">
+                  <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                    🎄 Christmas
+                  </span>
+                </div>
+              </div>
+              <div className="p-6">
+                <h3 className="text-xl font-semibold text-teal mb-3">
+                  {getSeasonalById("christmas")?.name || "Holiday Magic"}
+                </h3>
+                <p className="text-gray-600 mb-4">
+                  {getSeasonalById("christmas")?.description ||
+                    "Celebrate the magic of the season with our Christmas Movie Night experience — twinkling lights, trees, cozy blankets, and the bay as your backdrop. Perfect for creating memories with loved ones in a whimsical holiday setting."}
+                </p>
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-bold text-teal">
+                    {formatPrice((getSeasonalById("christmas")?.price ?? 449) as number)}
+                  </span>
+                  <Link
+                    href="/book?experience=christmas"
+                    onClick={() => trackBookNowClick("seasonal-christmas")}
+                    className="bg-teal text-white px-4 py-2 rounded-lg hover:bg-orange transition"
+                  >
+                    Book Now
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Halloween / Fall */}
+            <div className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+              <div className="relative h-64">
+                <Image
+                  src={getSeasonalById("halloween")?.image || "/IMG_1255.jpeg"}
+                  alt="Fall Movie Night"
+                  fill
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-black/20"></div>
+                <div className="absolute top-4 left-4">
                   <span className="bg-black text-white px-3 py-1 rounded-full text-sm font-medium">
-                    🎃 Halloween
+                    🎃 Fall
                   </span>
                 </div>
               </div>
@@ -547,7 +586,6 @@ export default function Home() {
                   src={getSeasonalById("valentines")?.image || "/vday3.jpg"}
                   alt="Valentine's Day Movie Night"
                   fill
-                  priority
                   className="object-cover"
                 />
                 <div className="absolute inset-0 bg-black/20"></div>
@@ -573,46 +611,6 @@ export default function Home() {
                   <Link
                     href="/book?experience=valentines"
                     onClick={() => trackBookNowClick("seasonal-valentines")}
-                    className="bg-teal text-white px-4 py-2 rounded-lg hover:bg-orange transition"
-                  >
-                    Book Now
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            {/* Christmas */}
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
-              <div className="relative h-64">
-                <Image
-                  src={getSeasonalById("christmas")?.image || "/holiday1.JPG"}
-                  alt="Christmas Movie Night"
-                  fill
-                  priority
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-black/20"></div>
-                <div className="absolute top-4 left-4">
-                  <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium">
-                    🎄 Christmas
-                  </span>
-                </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-xl font-semibold text-teal mb-3">
-                  {getSeasonalById("christmas")?.name || "Holiday Magic"}
-                </h3>
-                <p className="text-gray-600 mb-4">
-                  {getSeasonalById("christmas")?.description ||
-                    "Celebrate the magic of the season with our Christmas Movie Night experience — twinkling lights, trees, cozy blankets, and the bay as your backdrop. Perfect for creating memories with loved ones in a whimsical holiday setting."}
-                </p>
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl font-bold text-teal">
-                    {formatPrice((getSeasonalById("christmas")?.price ?? 449) as number)}
-                  </span>
-                  <Link
-                    href="/book?experience=christmas"
-                    onClick={() => trackBookNowClick("seasonal-christmas")}
                     className="bg-teal text-white px-4 py-2 rounded-lg hover:bg-orange transition"
                   >
                     Book Now

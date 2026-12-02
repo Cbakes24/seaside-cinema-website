@@ -82,7 +82,7 @@ test.describe('Seaside Cinema Booking Tests with Google Drive Integration', () =
 
       // Step 3: Select Classic experience
       console.log('🎬 Selecting Classic experience...');
-      const experienceButton = page.getByRole('button', { name: 'Classic - End of Summer Sale!' });
+      const experienceButton = page.getByRole('button', { name: 'Classic' });
       await experienceButton.click();
       console.log('🖼️  SCREENSHOT TAKEN: Classic experience selected');
       await takeScreenshot('02_classic_selected');

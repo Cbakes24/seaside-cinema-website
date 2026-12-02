@@ -4,7 +4,7 @@ export const experiences = [
     id: "classic",
     name: "Classic",
     price: 299,
-    salePrice: 249, // $50 off when summer sale is active
+    salePrice: 249, // $50 off when fall sale is active
     description: "Experience the feel of the classic movie theater set up and pair it with a beautiful sunset",
     image: "/verticalSunset.jpeg",
     includes: [
@@ -19,7 +19,7 @@ export const experiences = [
     id: "bali",
     name: "Bali",
     price: 399,
-    salePrice: 349, // $50 off when summer sale is active
+    salePrice: 349, // $50 off when fall sale is active
     description:
       "Transport to a tropical island with boho tones, and dreamy lighting.",
     image: "/bayview_behindLow.jpeg",
@@ -272,6 +272,28 @@ export const addons = [
 
 ];
 
+// Crack Pop popcorn bag sizes
+export const crackPopOptions = [
+  {
+    id: "crack-pop-og",
+    name: "The OG",
+    description: "Crack Pop popcorn for 1–2 people.",
+    price: 10,
+  },
+  {
+    id: "crack-pop-habit",
+    name: "The Habit",
+    description: "Crack Pop popcorn for 3–5 people.",
+    price: 14,
+  },
+  {
+    id: "crack-pop-enabler",
+    name: "The Enabler",
+    description: "Crack Pop popcorn party size (21 oz).",
+    price: 24,
+  },
+];
+
 // Utility Functions
 export function calculateTotal(
   selectedExperience: string,
@@ -280,11 +302,12 @@ export function calculateTotal(
   guestCount: number = 2,
   tableCount: number = 0,
   extraHalfHours: number = 0,
-  isSummerSaleEnabled: boolean = false
+  isFallSaleEnabled: boolean = false,
+  crackPopQuantities: Record<string, number> = {}
 ): number {
   const experiencePrice = getExperienceDisplayPrice(
     selectedExperience,
-    isSummerSaleEnabled
+    isFallSaleEnabled
   );
   const packagePrice =
     packages.find((p) => p.id === selectedPackage)?.price || 0;
@@ -301,8 +324,20 @@ export function calculateTotal(
 
   const tablePricing = Math.max(0, tableCount) * 20;
   const extraTimePricing = Math.max(0, extraHalfHours) * 50;
+  const crackPopPricing = crackPopOptions.reduce((sum, option) => {
+    const quantity = Math.max(0, crackPopQuantities[option.id] || 0);
+    return sum + quantity * option.price;
+  }, 0);
 
-  return experiencePrice + packagePrice + addonsPrice + guestPricing + tablePricing + extraTimePricing;
+  return (
+    experiencePrice +
+    packagePrice +
+    addonsPrice +
+    guestPricing +
+    tablePricing +
+    extraTimePricing +
+    crackPopPricing
+  );
 }
 
 export function formatPrice(price: number): string {
@@ -325,10 +360,14 @@ export function getAddonById(id: string) {
   return addons.find((addon) => addon.id === id);
 }
 
-const SUMMER_SALE_EXPERIENCE_IDS = new Set(["classic", "bali"]);
+export function getCrackPopOptionById(id: string) {
+  return crackPopOptions.find((option) => option.id === id);
+}
 
-export function isSummerSaleExperience(experienceId?: string): boolean {
-  return Boolean(experienceId && SUMMER_SALE_EXPERIENCE_IDS.has(experienceId));
+const FALL_SALE_EXPERIENCE_IDS = new Set(["classic", "bali"]);
+
+export function isFallSaleExperience(experienceId?: string): boolean {
+  return Boolean(experienceId && FALL_SALE_EXPERIENCE_IDS.has(experienceId));
 }
 
 export function getExperienceRegularPrice(experienceId: string): number {
@@ -337,7 +376,7 @@ export function getExperienceRegularPrice(experienceId: string): number {
 
 export function getExperienceDisplayPrice(
   experienceId: string,
-  isSummerSaleEnabled: boolean
+  isFallSaleEnabled: boolean
 ): number {
   const experience = experiences.find((exp) => exp.id === experienceId);
   if (!experience) {
@@ -345,8 +384,8 @@ export function getExperienceDisplayPrice(
   }
 
   if (
-    isSummerSaleEnabled &&
-    isSummerSaleExperience(experienceId) &&
+    isFallSaleEnabled &&
+    isFallSaleExperience(experienceId) &&
     typeof experience.salePrice === "number"
   ) {
     return experience.salePrice;

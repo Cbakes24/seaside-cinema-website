@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   packages,
   addons,
+  crackPopOptions,
   calculateTotal,
   formatPrice,
   getPackageById,
@@ -14,19 +15,22 @@ import {
   seasonalOptions,
   getExperienceDisplayPrice,
   getExperienceRegularPrice,
-  isSummerSaleExperience,
+  isFallSaleExperience,
 } from "../utils/pricing";
 import { validateDiscountCode, calculateDiscountAmount, type DiscountCode } from "../utils/discounts";
 import SeasonalSelectionModal from "../components/SeasonalSelectionModal";
-import { SUMMER_SALE_ENABLED } from "../utils/campaign";
+import { FALL_SALE_ENABLED } from "../utils/campaign";
 
 function BookingPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isSummerSaleEnabled = SUMMER_SALE_ENABLED;
+  const isFallSaleEnabled = FALL_SALE_ENABLED;
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [tableCount, setTableCount] = useState(0);
   const [extraHalfHours, setExtraHalfHours] = useState(0);
+  const [crackPopQuantities, setCrackPopQuantities] = useState<
+    Record<string, number>
+  >({});
   const [selectedExperience, setSelectedExperience] = useState("classic");
   const [selectedPackage, setSelectedPackage] = useState("none");
   const [selectedSeasonalHoliday, setSelectedSeasonalHoliday] = useState("");
@@ -81,7 +85,8 @@ function BookingPageContent() {
     parseInt(guestCount) || 2,
     tableCount,
     extraHalfHours,
-    isSummerSaleEnabled
+    isFallSaleEnabled,
+    crackPopQuantities
   );
 
   // Apply discount code if valid
@@ -108,6 +113,14 @@ function BookingPageContent() {
       `Extra Time (${extraTimeLabel}) - ${formatPrice(extraHalfHours * 50)}`
     );
   }
+  crackPopOptions.forEach((option) => {
+    const quantity = crackPopQuantities[option.id] || 0;
+    if (quantity > 0) {
+      selectedAddonSummaries.push(
+        `Crack Pop - ${option.name} x${quantity} - ${formatPrice(quantity * option.price)}`
+      );
+    }
+  });
 
   // Update main image when experience or seasonal holiday changes
   useEffect(() => {
@@ -387,7 +400,7 @@ function BookingPageContent() {
                           </div>
                           <div className="text-right">
                             <div className="text-md font-bold text-teal">
-                              {(exp.id === "seasonal" && exp.originalPrice) || (isSummerSaleEnabled && isSummerSaleExperience(exp.id)) ? (
+                              {(exp.id === "seasonal" && exp.originalPrice) || (isFallSaleEnabled && isFallSaleExperience(exp.id)) ? (
                                 <div className="flex flex-col items-end">
                                   <span className="line-through text-gray-400 text-xs">
                                     {formatPrice(
@@ -397,11 +410,11 @@ function BookingPageContent() {
                                     )}
                                   </span>
                                   <span className="text-orange font-bold">
-                                    {formatPrice(getExperienceDisplayPrice(exp.id, isSummerSaleEnabled))}
+                                    {formatPrice(getExperienceDisplayPrice(exp.id, isFallSaleEnabled))}
                                   </span>
                                 </div>
                               ) : (
-                                formatPrice(getExperienceDisplayPrice(exp.id, isSummerSaleEnabled))
+                                formatPrice(getExperienceDisplayPrice(exp.id, isFallSaleEnabled))
                               )}
                             </div>
                           </div>
@@ -464,19 +477,19 @@ function BookingPageContent() {
                   <span className="text-lg font-bold text-teal">
                     {selectedExperience === "seasonal" && currentSeasonalHoliday ? (
                       formatPrice(currentExperience?.price || 449)
-                    ) : currentExperience && isSummerSaleEnabled && isSummerSaleExperience(currentExperience.id) ? (
+                    ) : currentExperience && isFallSaleEnabled && isFallSaleExperience(currentExperience.id) ? (
                       <div className="flex flex-col items-end">
                         <span className="line-through text-gray-400 text-sm">
                           {formatPrice(getExperienceRegularPrice(currentExperience.id))}
                         </span>
                         <span className="text-orange font-bold">
-                          {formatPrice(getExperienceDisplayPrice(currentExperience.id, isSummerSaleEnabled))}
+                          {formatPrice(getExperienceDisplayPrice(currentExperience.id, isFallSaleEnabled))}
                         </span>
                       </div>
                     ) : (
                       formatPrice(
                         currentExperience
-                          ? getExperienceDisplayPrice(currentExperience.id, isSummerSaleEnabled)
+                          ? getExperienceDisplayPrice(currentExperience.id, isFallSaleEnabled)
                           : 0
                       )
                     )}
@@ -648,6 +661,73 @@ function BookingPageContent() {
                   </span>
                 </label>
               ))}
+              <div className="p-3 border border-gray-200 rounded-lg bg-amber-50 space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="relative w-14 h-14 flex-shrink-0">
+                    <Image
+                      src="/crack-pop-logo.jpg"
+                      alt="Crack Pop logo"
+                      fill
+                      className="object-contain"
+                    />
+                  </div>
+                  <div>
+                    <span className="font-medium text-teal">Crack Pop Popcorn</span>
+                    <p className="text-sm text-gray-600">
+                      Choose bag sizes and how many bags you want of each.
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {crackPopOptions.map((option) => {
+                    const quantity = crackPopQuantities[option.id] || 0;
+                    return (
+                      <div
+                        key={option.id}
+                        className="flex items-center justify-between gap-3 p-2 bg-white rounded border border-amber-100"
+                      >
+                        <div>
+                          <span className="font-medium text-teal">
+                            {option.name}
+                          </span>
+                          <p className="text-sm text-gray-600">
+                            {option.description}
+                          </p>
+                          <p className="text-sm font-semibold text-teal">
+                            {formatPrice(option.price)} each
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <label
+                            htmlFor={`crack-pop-${option.id}`}
+                            className="text-sm text-gray-600"
+                          >
+                            Bags
+                          </label>
+                          <select
+                            id={`crack-pop-${option.id}`}
+                            value={quantity}
+                            onChange={(e) => {
+                              const nextQuantity = parseInt(e.target.value, 10);
+                              setCrackPopQuantities((prev) => ({
+                                ...prev,
+                                [option.id]: nextQuantity,
+                              }));
+                            }}
+                            className="p-2 border border-gray-300 rounded bg-white text-teal font-semibold"
+                          >
+                            {Array.from({ length: 11 }, (_, index) => (
+                              <option key={index} value={index}>
+                                {index}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
               <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg bg-sky-50">
                 <div>
                   <span className="font-medium text-teal">Tables</span>
@@ -766,7 +846,7 @@ function BookingPageContent() {
                       (currentExperience?.price || 449) + 
                       (Math.max(0, (parseInt(guestCount) || 2) - 2) * 50)
                     )
-                  ) : currentExperience && isSummerSaleEnabled && isSummerSaleExperience(currentExperience.id) ? (
+                  ) : currentExperience && isFallSaleEnabled && isFallSaleExperience(currentExperience.id) ? (
                     <div className="flex flex-col items-end">
                       <span className="line-through text-gray-400 text-sm">
                         {formatPrice(
@@ -776,7 +856,7 @@ function BookingPageContent() {
                       </span>
                       <span className="text-orange font-bold">
                         {formatPrice(
-                          getExperienceDisplayPrice(currentExperience.id, isSummerSaleEnabled) +
+                          getExperienceDisplayPrice(currentExperience.id, isFallSaleEnabled) +
                           (Math.max(0, (parseInt(guestCount) || 2) - 2) * 50)
                         )}
                       </span>
@@ -784,7 +864,7 @@ function BookingPageContent() {
                   ) : (
                     formatPrice(
                       (currentExperience
-                        ? getExperienceDisplayPrice(currentExperience.id, isSummerSaleEnabled)
+                        ? getExperienceDisplayPrice(currentExperience.id, isFallSaleEnabled)
                         : 0) + 
                       (Math.max(0, (parseInt(guestCount) || 2) - 2) * 50)
                     )
@@ -813,6 +893,23 @@ function BookingPageContent() {
                   </span>
                 </div>
               ) : null;
+            })}
+            {crackPopOptions.map((option) => {
+              const quantity = crackPopQuantities[option.id] || 0;
+              if (quantity <= 0) return null;
+              return (
+                <div
+                  key={option.id}
+                  className="flex justify-between items-center py-1"
+                >
+                  <span className="text-gray-600">
+                    + Crack Pop - {option.name} x{quantity}
+                  </span>
+                  <span className="text-gray-600">
+                    {formatPrice(quantity * option.price)}
+                  </span>
+                </div>
+              );
             })}
             {tableCount > 0 && (
               <div className="flex justify-between items-center py-1">

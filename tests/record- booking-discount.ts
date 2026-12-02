@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 test('test', async ({ page }) => {
   await page.goto('https://www.seasidecinemas.com/');
   await page.getByRole('button', { name: '🎬 Book Now & Save $50!' }).click();
-  await page.getByRole('button', { name: 'Classic - End of Summer Sale!' }).click();
-  await page.getByRole('button', { name: 'Bali - End of Summer Sale!' }).click();
+  await page.getByRole('button', { name: 'Classic' }).click();
+  await page.getByRole('button', { name: 'Bali' }).click();
   await page.getByRole('checkbox', { name: 'Charcuterie Board Lg (10–20' }).check();
   await page.getByRole('checkbox', { name: 'Addl. 30 Minutes Extend your' }).check();
   await page.getByRole('button', { name: 'No Package Selected' }).click();
